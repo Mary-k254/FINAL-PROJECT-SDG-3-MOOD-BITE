@@ -1,0 +1,5 @@
+{
+  "name": "MoodBite",
+  "description": "A modern web application to track mood, journal entries, and food logs to generate personalized insights on how diet affects well-being.",
+  "requestFramePermissions": []
+}
