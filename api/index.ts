@@ -17,6 +17,7 @@ app.use(cors());
 app.use(express.json());
 app.use(globalRateLimiter);
 
+// Health check and root route
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Smart Booking API is running.' });
 });
@@ -25,9 +26,15 @@ app.use('/api/auth', authRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/comments', commentRoutes);
 
+// Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack);
-  res.status(500).send({ error: 'Something went wrong!', message: err.message });
+  console.error('SERVER ERROR:', err);
+  const status = err.status || 500;
+  res.status(status).json({
+    status: 'error',
+    message: err.message || 'Internal Server Error',
+    error: process.env.NODE_ENV === 'development' ? err : undefined
+  });
 });
 
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {

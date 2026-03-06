@@ -8,6 +8,6 @@
   ],
   "scripts": {
     "build": "cd frontend && npm install && npm run build && cd .. && rm -rf public && mkdir public && cp -r frontend/dist/* public/",
-    "postinstall": "cd backend && npx prisma generate"
+    "postinstall": "cd backend && npm install && npx prisma generate"
   }
 }
