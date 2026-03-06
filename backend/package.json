@@ -4,9 +4,10 @@
   "main": "src/server.ts",
   "scripts": {
     "dev": "ts-node-dev --respawn src/server.ts",
-    "build": "tsc",
+    "build": "npx prisma generate && tsc",
     "start": "node dist/server.js",
-    "test": "jest"
+    "test": "jest",
+    "postinstall": "npx prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^7.4.2",

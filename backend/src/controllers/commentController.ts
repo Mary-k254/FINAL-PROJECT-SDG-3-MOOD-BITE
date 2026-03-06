@@ -21,7 +21,7 @@ export const createComment = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(comment);
   } catch (error: any) {
-    if (error instanceof z.ZodError) return res.status(400).json({ message: 'Validation error', errors: error.errors });
+    if (error instanceof z.ZodError) return res.status(400).json({ message: 'Validation error', errors: error.issues });
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
