@@ -1,20 +1,68 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Smart Booking Software for Public Transport
 
-# Run and deploy your AI Studio app
+A modern, full-stack MVP mimicking the Bolt app experience for public transport in Kenya.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/drive/1yhIkOxMhClwxDH3VQsNo8xZRuKDYKWgB
+- **Passenger Dashboard**: Route search, real-time vehicle tracking (simulated), and distance-based fare estimation.
+- **Driver Interface**: Go online/offline, real-time location simulation, traffic alerts, and navigation to pickups.
+- **Manager Portal**: Sacco revenue tracking, fleet efficiency analytics, and passenger feedback management.
+- **Security**: Row Level Security (RLS) simulation, Rate Limiting (max 100 req), and SQL Injection prevention via Prisma.
+- **Modern UI**: Dark-themed interactive interface with premium animations using Framer Motion and Tailwind CSS.
 
-## Run Locally
+## Tech Stack
 
-**Prerequisites:**  Node.js
+- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion, Lucide React.
+- **Backend**: Node.js, Express, TypeScript, Prisma ORM.
+- **Database**: SQLite (local development).
 
+## Getting Started
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Prerequisites
+
+- Node.js (v18+)
+- npm
+
+### Installation
+
+1. Clone the repository.
+2. Install backend dependencies:
+   ```bash
+   cd backend
+   npm install
+   ```
+3. Set up the database:
+   ```bash
+   npx prisma migrate dev --name init
+   ```
+4. Install frontend dependencies:
+   ```bash
+   cd ../frontend
+   npm install
+   ```
+
+### Running the App
+
+1. Start the backend server:
+   ```bash
+   cd backend
+   npm run dev
+   ```
+2. Start the frontend development server:
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+
+## Configuration
+
+- Backend environment variables are managed in `backend/.env`.
+- Frontend environment variables are managed in `frontend/.env`.
+
+## Testing
+
+Run backend tests:
+```bash
+cd backend
+npm test
+```
