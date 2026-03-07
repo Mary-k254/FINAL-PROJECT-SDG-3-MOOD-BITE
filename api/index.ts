@@ -19,19 +19,30 @@ app.use(express.json());
 app.use(globalRateLimiter);
 
 // Initialize DB for Vercel
-if (process.env.VERCEL) {
+let dbInitialized = false;
+const initDb = () => {
+  if (dbInitialized || !process.env.VERCEL) return;
   try {
-    console.log('Running database migrations...');
-    // We use migrate deploy for speed and efficiency in serverless
-    execSync('npx prisma db push --accept-data-loss', { stdio: 'inherit' });
-    console.log('Database initialized successfully.');
+    console.log('Synchronizing database schema...');
+    // Use npx prisma db push --accept-data-loss for serverless SQLite
+    execSync('npx prisma db push --accept-data-loss', {
+      cwd: '/app/backend', // Explicitly set working directory
+      env: { ...process.env, DATABASE_URL: 'file:/tmp/dev.db' }
+    });
+    dbInitialized = true;
+    console.log('Database synchronized.');
   } catch (error) {
-    console.error('Database initialization failed:', error);
+    console.error('Database synchronization failed:', error);
   }
-}
+};
+
+app.use((req, res, next) => {
+  initDb();
+  next();
+});
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'OK', message: 'Smart Booking API is running.' });
+  res.status(200).json({ status: 'OK', message: 'Smart Booking API is running.', dbInitialized });
 });
 
 app.use('/api/auth', authRoutes);

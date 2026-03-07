@@ -8,6 +8,7 @@ const prisma = new PrismaClient({
       url: dbUrl,
     },
   },
+  log: ['error', 'warn'],
 });
 
 export default prisma;
