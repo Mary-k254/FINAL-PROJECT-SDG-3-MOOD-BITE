@@ -7,8 +7,8 @@
     "backend"
   ],
   "scripts": {
-    "build": "cd frontend && npm install && npm run build && cd .. && rm -rf public && mkdir public && cp -r frontend/dist/* public/",
-    "postinstall": "cd backend && npm install && npx prisma generate",
-    "db:push": "cd backend && npx prisma db push"
+    "build": "npm run build --workspace=frontend && rm -rf public && mkdir public && cp -r frontend/dist/* public/",
+    "postinstall": "npm run generate --workspace=backend",
+    "db:push": "npm run push --workspace=backend"
   }
 }
