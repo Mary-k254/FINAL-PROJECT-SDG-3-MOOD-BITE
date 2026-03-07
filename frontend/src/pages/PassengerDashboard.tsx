@@ -3,6 +3,10 @@ import api from '../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Navigation, Clock, CreditCard, Star, Search, LogOut, X, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { GoogleMap, useJsApiLoader, MarkerF } from '@react-google-maps/api';
+
+const containerStyle = { width: '100%', height: '100%' };
+const center = { lat: -1.286389, lng: 36.817223 }; // Nairobi
 
 const PassengerDashboard: React.FC = () => {
   const [activeTrips, setActiveTrips] = useState<any[]>([]);
@@ -14,6 +18,11 @@ const PassengerDashboard: React.FC = () => {
   const [isSearching, setIsSearching] = useState(false);
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const navigate = useNavigate();
+
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+  });
 
   useEffect(() => { fetchActiveTrips(); }, []);
 
@@ -37,7 +46,7 @@ const PassengerDashboard: React.FC = () => {
     if (!selectedTrip) return;
     setIsBooking(true);
     try {
-      await api.post('/bookings', { tripId: selectedTrip.id, pickupLat: -1.286389, pickupLng: 36.817223, dropoffLat: -1.2921, dropoffLng: 36.8219 });
+      await api.post('/bookings', { tripId: selectedTrip.id, pickupLat: center.lat, pickupLng: center.lng, dropoffLat: -1.2921, dropoffLng: 36.8219 });
       alert('Booking successful!');
       setIsBooking(false);
     } catch (error) { alert('Booking failed'); setIsBooking(false); }
@@ -46,8 +55,33 @@ const PassengerDashboard: React.FC = () => {
   const logout = () => { localStorage.clear(); navigate('/login'); };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white font-sans overflow-hidden">
+    <div className="min-h-screen bg-zinc-950 text-white font-sans overflow-hidden relative">
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-900/20 via-zinc-950 to-zinc-950"></div>
+
+      {/* Real Map Integration */}
+      <div className="fixed inset-0 -z-20 opacity-40">
+        {isLoaded ? (
+          <GoogleMap
+            mapContainerStyle={containerStyle}
+            center={center}
+            zoom={13}
+            options={{
+              styles: [
+                { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+                { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+                { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+                // ... more dark theme styles ...
+              ],
+              disableDefaultUI: true
+            }}
+          >
+            <MarkerF position={center} icon={{ url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png' }} />
+          </GoogleMap>
+        ) : (
+          <div className="w-full h-full bg-zinc-900 animate-pulse"></div>
+        )}
+      </div>
+
       <header className="p-5 flex justify-between items-center bg-zinc-900/50 backdrop-blur-xl border-b border-white/5 sticky top-0 z-50">
         <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="flex items-center space-x-3">
           <div className="bg-emerald-500 p-2 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)]"><Navigation className="text-white" size={20} /></div>
@@ -56,7 +90,7 @@ const PassengerDashboard: React.FC = () => {
         <button onClick={logout} className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors"><LogOut size={18} className="text-zinc-400" /></button>
       </header>
 
-      <main className="p-5 max-w-2xl mx-auto space-y-6 pb-32 h-[calc(100vh-80px)] overflow-y-auto scrollbar-hide">
+      <main className="p-5 max-w-2xl mx-auto space-y-6 pb-32 h-[calc(100vh-80px)] overflow-y-auto scrollbar-hide relative z-10">
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-zinc-900/80 backdrop-blur-xl p-6 rounded-[2.5rem] border border-white/5 shadow-2xl space-y-5">
           <div className="relative space-y-1">
             <div className="flex items-center space-x-4 bg-white/5 p-4 rounded-3xl border border-white/5 focus-within:border-emerald-500/50 transition-colors"><MapPin className="text-emerald-500" size={20} /><input type="text" placeholder="Where are you?" className="bg-transparent w-full outline-none text-sm placeholder:text-zinc-500" value={pickup} onChange={(e) => setPickup(e.target.value)} /></div>
@@ -77,15 +111,13 @@ const PassengerDashboard: React.FC = () => {
                   <div><p className={`font-black text-lg ${selectedTrip?.id === trip.id ? 'text-black' : 'text-white'}`}>{trip.route.name}</p><p className={`text-xs font-bold ${selectedTrip?.id === trip.id ? 'text-black/60' : 'text-zinc-500'}`}>{trip.vehicle.plateNumber} • {trip.driver.name}</p></div>
                   <div className="text-right"><p className={`text-lg font-black ${selectedTrip?.id === trip.id ? 'text-black' : 'text-emerald-500'}`}>KES {trip.route.baseFare}</p><div className={`flex items-center text-xs font-bold justify-end ${selectedTrip?.id === trip.id ? 'text-black/80' : 'text-amber-500'}`}><Star size={12} fill="currentColor" /><span className="ml-1">4.8</span></div></div>
                 </div>
-                <div className={`absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform ${selectedTrip?.id === trip.id ? 'text-black' : 'text-white'}`}><Navigation size={80} strokeWidth={3} /></div>
               </motion.div>
             ))}
           </div>
         </section>
       </main>
 
-      <AnimatePresence>{selectedTrip && <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent pt-20"><motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleBooking} disabled={isBooking} className="w-full bg-white text-black py-5 rounded-[2rem] font-black text-xl shadow-2xl hover:bg-zinc-100 transition-all flex items-center justify-center space-x-3">{isBooking ? <div className="h-6 w-6 border-3 border-black/20 border-t-black rounded-full animate-spin"></div> : <><span className="ml-2">CONFIRM BOOKING</span><ChevronRight size={24} strokeWidth={3} /></>}</motion.button></motion.div>}</AnimatePresence>
-      <div className="fixed inset-0 -z-20 opacity-20 pointer-events-none"><div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div></div>
+      <AnimatePresence>{selectedTrip && <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent pt-20 z-50"><motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleBooking} disabled={isBooking} className="w-full bg-white text-black py-5 rounded-[2rem] font-black text-xl shadow-2xl hover:bg-zinc-100 transition-all flex items-center justify-center space-x-3">{isBooking ? <div className="h-6 w-6 border-3 border-black/20 border-t-black rounded-full animate-spin"></div> : <><span className="ml-2">CONFIRM BOOKING</span><ChevronRight size={24} strokeWidth={3} /></>}</motion.button></motion.div>}</AnimatePresence>
     </div>
   );
 };
