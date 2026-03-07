@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 const bookingSchema = z.object({
   tripId: z.string().uuid(),
+  passengerId: z.string().uuid().optional(),
   pickupLat: z.number(),
   pickupLng: z.number(),
   dropoffLat: z.number(),
@@ -13,8 +14,9 @@ const bookingSchema = z.object({
 
 export const createBooking = async (req: AuthRequest, res: Response) => {
   try {
-    const { tripId, pickupLat, pickupLng, dropoffLat, dropoffLng } = bookingSchema.parse(req.body);
-    const userId = req.user!.id;
+    const { tripId, passengerId, pickupLat, pickupLng, dropoffLat, dropoffLng } = bookingSchema.parse(req.body);
+    // Use passengerId from body or a default mock ID if not provided (since auth is removed)
+    const userId = passengerId || '00000000-0000-0000-0000-000000000000';
 
     const booking = await prisma.booking.create({
       data: { passengerId: userId, tripId, pickupLat, pickupLng, dropoffLat, dropoffLng },
@@ -28,7 +30,11 @@ export const createBooking = async (req: AuthRequest, res: Response) => {
 
 export const getMyBookings = async (req: AuthRequest, res: Response) => {
   try {
-    const filter = getRLSFilter(req.user);
+    // Without auth, we can pass userId and role in query for "RLS simulation"
+    const { userId, role } = req.query;
+    const mockUser = userId ? { id: userId as string, role: (role as string) || 'PASSENGER', email: '' } : undefined;
+    const filter = getRLSFilter(mockUser);
+
     const bookings = await prisma.booking.findMany({
       where: filter,
       include: {

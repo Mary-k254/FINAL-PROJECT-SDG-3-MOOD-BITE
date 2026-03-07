@@ -45,7 +45,7 @@ const DriverDashboard: React.FC = () => {
     } catch (error) { console.error('Failed to update location'); }
   };
 
-  const logout = () => { localStorage.clear(); navigate('/login'); };
+  const logout = () => { localStorage.clear(); navigate('/'); };
 
   return (
     <div className="min-h-screen bg-black text-white font-sans overflow-hidden relative">

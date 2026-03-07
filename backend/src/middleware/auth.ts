@@ -37,15 +37,18 @@ export const authorize = (roles: string[]) => {
 
 /**
  * RLS Simulation helper to filter queries based on user role and ID.
- * Since SQLite doesn't natively support RLS like PostgreSQL, we implement this at the data access layer.
+ * Since we are using PostgreSQL (Supabase), actual RLS can be set up in the DB.
+ * This helper now acts as a flexible filter for when auth is disabled.
  */
-export const getRLSFilter = (user: AuthRequest['user']) => {
+export const getRLSFilter = (user: { id: string; role: string } | undefined) => {
   if (!user) return {};
 
   if (user.role === 'PASSENGER') {
     return { passengerId: user.id };
   } else if (user.role === 'DRIVER') {
-    return { driverId: user.id };
+    // Note: Trip has driverId, Booking has passengerId.
+    // To filter bookings for a driver, we'd need to join with Trip.
+    return { trip: { driverId: user.id } };
   } else if (user.role === 'MANAGER') {
     return {};
   }

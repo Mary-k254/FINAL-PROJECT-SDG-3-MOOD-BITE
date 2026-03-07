@@ -10,7 +10,7 @@ describe('RLS Simulation', () => {
   test('getRLSFilter returns correct driverId filter', () => {
     const user = { id: 'driver-456', email: 'driver@example.com', role: 'DRIVER' };
     const filter = getRLSFilter(user);
-    expect(filter).toEqual({ driverId: 'driver-456' });
+    expect(filter).toEqual({ trip: { driverId: 'driver-456' } });
   });
 
   test('getRLSFilter returns empty for manager', () => {

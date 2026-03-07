@@ -52,7 +52,7 @@ const PassengerDashboard: React.FC = () => {
     } catch (error) { alert('Booking failed'); setIsBooking(false); }
   };
 
-  const logout = () => { localStorage.clear(); navigate('/login'); };
+  const logout = () => { localStorage.clear(); navigate('/'); };
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white font-sans overflow-hidden relative">

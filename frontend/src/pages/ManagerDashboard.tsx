@@ -29,7 +29,7 @@ const ManagerDashboard: React.FC = () => {
     } catch (error) { alert('Failed to post comment'); }
   };
 
-  const logout = () => { localStorage.clear(); navigate('/login'); };
+  const logout = () => { localStorage.clear(); navigate('/'); };
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white font-sans overflow-hidden">
