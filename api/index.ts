@@ -32,7 +32,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(status).json({
     status: 'error',
     message: err.message || 'Internal Server Error',
-    error: process.env.NODE_ENV === 'development' ? err : undefined
+    details: process.env.NODE_ENV === 'development' ? err : undefined
   });
 });
 

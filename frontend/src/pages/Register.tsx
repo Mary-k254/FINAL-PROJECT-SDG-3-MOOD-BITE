@@ -16,6 +16,7 @@ const Register: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError('');
     try {
       const response = await api.post('/auth/register', { email, password, name, role });
       localStorage.setItem('token', response.data.token);
@@ -25,7 +26,8 @@ const Register: React.FC = () => {
       else if (role === 'DRIVER') navigate('/driver');
       else if (role === 'MANAGER') navigate('/manager');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed');
+      const msg = err.response?.data?.message || err.response?.data?.details || 'Registration failed';
+      setError(msg);
       setIsLoading(false);
     }
   };
@@ -54,7 +56,7 @@ const Register: React.FC = () => {
           <p className="text-zinc-500 font-bold uppercase tracking-widest text-[10px]">Premium Transit Ecosystem</p>
         </div>
 
-        <AnimatePresence>{error && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold p-4 rounded-2xl mb-6 text-center">{error}</motion.div>}</AnimatePresence>
+        <AnimatePresence>{error && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold p-4 rounded-2xl mb-6 text-center leading-relaxed whitespace-pre-wrap">{error}</motion.div>}</AnimatePresence>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="group relative">
