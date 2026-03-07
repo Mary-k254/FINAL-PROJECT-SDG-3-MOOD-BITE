@@ -1,4 +1,5 @@
-// Use a config file that can be dynamic
+// Use a config file that can be dynamic for Prisma 7
+import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({
@@ -7,6 +8,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env.VERCEL ? "file:/tmp/dev.db" : "file:./dev.db",
+    url: process.env.DATABASE_URL,
   },
 });
