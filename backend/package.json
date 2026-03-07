@@ -7,7 +7,7 @@
     "build": "npx prisma generate && tsc",
     "start": "node dist/server.js",
     "test": "jest",
-    "postinstall": "npx prisma generate"
+    "generate": "npx prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^7.4.2",
