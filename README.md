@@ -1,20 +1,48 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Smart Booking Software for Public Transport
 
-# Run and deploy your AI Studio app
+A modern, full-stack MVP mimicking the Bolt app experience for public transport in Kenya.
 
-This contains everything you need to run your app locally.
+## 🚀 Deployment Guide (Vercel + Supabase)
 
-View your app in AI Studio: https://ai.studio/apps/drive/1yhIkOxMhClwxDH3VQsNo8xZRuKDYKWgB
+To fix the "Registration failed" error on Vercel, you **must** connect a persistent database (like Supabase).
 
-## Run Locally
+### 1. Set up Supabase
+1. Create a project on [Supabase](https://supabase.com/).
+2. Go to **Project Settings > Database** and copy your **Connection string** (URI). It should look like:
+   `postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres`
 
-**Prerequisites:**  Node.js
+### 2. Configure Vercel
+1. Go to your project on Vercel.
+2. Navigate to **Settings > Environment Variables**.
+3. Add a new variable:
+   - **Key**: `DATABASE_URL`
+   - **Value**: [Your Supabase Connection String]
+4. **Redeploy** the application.
 
+### 3. Initialize the Database
+Once the environment variable is set, you need to push the schema to Supabase. You can do this locally if you have the code:
+```bash
+npm run db:push
+```
+Or it will be handled during the build process if configured.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Features
+
+- **Passenger Dashboard**: Route search, real-time vehicle tracking (simulated), and distance-based fare estimation.
+- **Driver Interface**: Go online/offline, real-time location simulation, traffic alerts, and navigation to pickups.
+- **Manager Portal**: Sacco revenue tracking, fleet efficiency analytics, and passenger feedback management.
+- **Security**: Row Level Security (RLS) simulation, Rate Limiting (max 100 req), and SQL Injection prevention.
+- **Modern UI**: Dark-themed interactive interface with premium animations.
+
+## Tech Stack
+
+- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion.
+- **Backend**: Node.js, Express, TypeScript, Prisma ORM.
+- **Database**: PostgreSQL (via Supabase).
+
+## Local Development
+
+1. Install dependencies: `npm install`
+2. Set `DATABASE_URL` in `backend/.env`.
+3. Run `npm run db:push`.
+4. Start dev: `npm run dev --workspace=frontend` and `npm run dev --workspace=backend`.
